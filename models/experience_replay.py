@@ -21,12 +21,13 @@ class ExperienceManagerInterface:
 
 
 class ExperienceManager(ExperienceManagerInterface):
-    def __init__(self, max_size: int, batch_size: int, state_size: List[int], state_to_uint8: bool, device: torch.device, action_size: int = 1):
+    def __init__(self, max_size: int, batch_size: int, min_size: int, state_size: List[int], state_to_uint8: bool, device: torch.device, action_size: int = 1):
         self.device: torch.device = device
         self.state_size: List[int] = state_size
         self.action_size: int = action_size
         self.max_size: int = max_size
         self.batch_size: int = batch_size
+        self.min_size: int = min_size
 
         self.state_batch_dimensions: List[int] = [max_size] + state_size
         self.state_dtype: torch.dtype = torch.uint8 if state_to_uint8 else torch.float32
@@ -60,7 +61,7 @@ class ExperienceManager(ExperienceManagerInterface):
         self.next_index = (self.next_index + 1) % self.max_size
     
     def can_get_batch(self) -> bool:
-        return self.current_size >= self.batch_size * 100 or self.current_size == self.max_size
+        return self.current_size >= self.min_size or self.current_size == self.max_size
     
     def get_batch(self, discrete_action: bool = True) -> Tuple[Tensor, Tensor, Tensor, Tensor, Tensor]:
         indexes: Tensor = torch.tensor(np.random.randint(0, self.current_size, self.batch_size), dtype=torch.int32).to(self.device)

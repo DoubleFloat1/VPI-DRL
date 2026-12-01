@@ -45,8 +45,8 @@ class VPISAC(RLModel):
 
         self.loss_function: torch.nn.MSELoss = torch.nn.MSELoss()
 
-        self.experience_replay: ExperienceManager = ExperienceManager(params.experience_replay_max_size, params.batch_size, self.state_size,
-                                                                      params.experience_replay_state_to_uint8, self.device, action_size=action_size)
+        self.experience_replay: ExperienceManager = ExperienceManager(params.experience_replay_max_size, params.batch_size, params.experience_replay_min_size,
+                                                                      self.state_size, params.experience_replay_state_to_uint8, self.device, action_size=action_size)
         
         self.step_count: int = 0
         self.multi_normal: MultivariateNormal = MultivariateNormal(loc=torch.zeros(self.actions_amount), covariance_matrix=torch.eye(self.actions_amount))

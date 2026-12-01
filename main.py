@@ -195,6 +195,7 @@ def main_sac(gym_env: ContinuousActionEnv, data_file: str, train_step_amount: in
         policy_lr=1e-4,
         batch_size=100,
         experience_replay_max_size=1000000,
+        experience_replay_min_size=10000,
         polyak=0.995,
         steps_per_update=50,
         repeats_per_update=50,
@@ -214,6 +215,7 @@ def main_vpisac(gym_env: ContinuousActionEnv, data_file: str, train_step_amount:
         vpi_lr=3e-4,
         batch_size=100,
         experience_replay_max_size=1000000,
+        experience_replay_min_size=10000,
         polyak=0.995,
         steps_per_update=50,
         repeats_per_update=50,
@@ -247,5 +249,5 @@ if __name__ == "__main__":
 
     #main_ddpg(gym_env, "results/ddpg.txt", train_step_amount, training_epochs, test_episode_amount, trials_amount)
     #main_td3(gym_env, "results/td3.txt", train_step_amount, training_epochs, test_episode_amount, trials_amount)
-    #main_sac(gym_env, "results/sac.txt", train_step_amount, training_epochs, test_episode_amount, trials_amount)
-    main_vpisac(gym_env, "results/vpisac.txt", train_step_amount, training_epochs, test_episode_amount, trials_amount)
+    main_sac(gym_env, "results/sac.txt", train_step_amount, training_epochs, test_episode_amount, trials_amount)
+    #main_vpisac(gym_env, "results/vpisac.txt", train_step_amount, training_epochs, test_episode_amount, trials_amount)

@@ -156,14 +156,15 @@ class TD3Params:
         return params_dict
     
 class SACParams:
-    def __init__(self, gamma: float = 0.99, q_value_lr: float = 1e-4, policy_lr: float = 1e-4, batch_size: int = 64, experience_replay_max_size: int = 500000,
-                 polyak: float = 0.995, steps_per_update: int = 32, repeats_per_update: int = 8, experience_replay_state_to_uint8: bool = False,
-                 entropy_const: float = 0.2, uniform_start_steps: int = 10000):
+    def __init__(self, gamma: float = 0.99, q_value_lr: float = 1e-4, policy_lr: float = 1e-4, batch_size: int = 100, experience_replay_max_size: int = 500000,
+                 experience_replay_min_size: int = 10000, polyak: float = 0.995, steps_per_update: int = 32, repeats_per_update: int = 8, 
+                 experience_replay_state_to_uint8: bool = False, entropy_const: float = 0.2, uniform_start_steps: int = 10000):
         self.gamma: float = gamma
         self.q_value_lr: float = q_value_lr
         self.policy_lr: float = policy_lr
         self.batch_size: int = batch_size
         self.experience_replay_max_size: int = experience_replay_max_size
+        self.experience_replay_min_size: int = experience_replay_min_size
         self.polyak: float = polyak
         self.steps_per_update: int = steps_per_update
         self.repeats_per_update: int = repeats_per_update
@@ -179,6 +180,7 @@ class SACParams:
             "policy_lr": self.policy_lr,
             "batch_size": self.batch_size,
             "experience_replay_max_size": self.experience_replay_max_size,
+            "experience_replay_min_size": self.experience_replay_min_size,
             "polyak": self.polyak,
             "steps_per_update": self.steps_per_update,
             "repeats_per_update": self.repeats_per_update,
@@ -191,9 +193,9 @@ class SACParams:
 
 class VPISACParams:
     def __init__(self, gamma: float = 0.99, q_value_lr: float = 1e-4, policy_lr: float = 1e-4, vpi_lr: float = 1e-4, batch_size: int = 100,
-                 experience_replay_max_size: int = 1000000, polyak: float = 0.995, steps_per_update: int = 50, repeats_per_update: int = 50,
-                 experience_replay_state_to_uint8: bool = False, vpi_output_norms_amount: int = 1, policy_output_norms_amount: int = 1,
-                 ensemble_size: int = 8,
+                 experience_replay_max_size: int = 1000000, experience_replay_min_size: int = 10000, polyak: float = 0.995, 
+                 steps_per_update: int = 50, repeats_per_update: int = 50, experience_replay_state_to_uint8: bool = False, 
+                 vpi_output_norms_amount: int = 1, policy_output_norms_amount: int = 1, ensemble_size: int = 8,
                  initial_vpi_const: float = 0.2, min_vpi_const: float = 0.05, total_steps_of_vpi_const_decay: int = 3000000, uniform_start_steps: int = 10000,
                  weighted_normals: bool = True):
         self.gamma: float = gamma
@@ -202,6 +204,7 @@ class VPISACParams:
         self.vpi_lr: float = vpi_lr
         self.batch_size: int = batch_size
         self.experience_replay_max_size: int = experience_replay_max_size
+        self.experience_replay_min_size: int = experience_replay_min_size
         self.polyak: float = polyak
         self.steps_per_update: int = steps_per_update
         self.repeats_per_update: int = repeats_per_update
@@ -225,6 +228,7 @@ class VPISACParams:
             "vpi_lr": self.vpi_lr,
             "batch_size": self.batch_size,
             "experience_replay_max_size": self.experience_replay_max_size,
+            "experience_replay_min_size": self.experience_replay_min_size,
             "polyak": self.polyak,
             "steps_per_update": self.steps_per_update,
             "repeats_per_update": self.repeats_per_update,
