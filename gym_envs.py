@@ -210,7 +210,7 @@ class Asterisk(AtariEnv):
 
 
 
-class MujocoEnv(GymEnv):
+class ContinuousActionEnv(GymEnv):
     def __init__(self, gym_name: str, state_size: List[int], action_dimension: int, action_range_min: float, action_range_max: float, discretization_factor: int):
         super().__init__()
         self.gym_name = gym_name
@@ -224,12 +224,12 @@ class MujocoEnv(GymEnv):
         if self.discretization_factor != None:
             self.actions_amount = discretization_factor**action_dimension
     
-    def create_mujoco_env(self) -> gym.Env:
+    def create_continuous_env(self) -> gym.Env:
         env = gym.make(self.gym_name, render_mode=None)
         return env
 
     def create_environment(self) -> gym.Env:
-        env = self.create_mujoco_env()
+        env = self.create_continuous_env()
         if self.discretization_factor == None:
             return env
         return ContinuousActionDiscretization(env, self.action_dimension, self.action_range_min, self.action_range_max, self.discretization_factor)
@@ -244,7 +244,7 @@ class MujocoEnv(GymEnv):
                 "actions_amount": self.actions_amount
                 }
 
-class MujucoAnt(MujocoEnv):
+class MujucoAnt(ContinuousActionEnv):
     def __init__(self, discretization_factor: int = 3, ctrl_cost_weight: float = 1e-3, contact_cost_weight: float = 0, healthy_reward: float = 1e-3,
                  terminate_when_unhealthy: bool = True, include_cfrc_ext_in_observation: bool = True, 
                  action_range_min: float = -1.0, action_range_max: float = 1.0):
@@ -257,7 +257,7 @@ class MujucoAnt(MujocoEnv):
         state_size: int = 105 if include_cfrc_ext_in_observation else 27
         super().__init__("Ant-v5", [state_size], 8, action_range_min, action_range_max, discretization_factor)
     
-    def create_mujoco_env(self) -> gym.Env:
+    def create_continuous_env(self) -> gym.Env:
         env = gym.make(self.gym_name, render_mode=None,
                        ctrl_cost_weight=self.ctrl_cost_weight, contact_cost_weight=self.contact_cost_weight,
                        healthy_reward=self.healthy_reward, terminate_when_unhealthy=self.terminate_when_unhealthy,
@@ -279,7 +279,7 @@ class MujucoAnt(MujocoEnv):
                 "include_cfrc_ext_in_observation": self.include_cfrc_ext_in_observation
                 }
 
-class MujucoHalfCheetah(MujocoEnv):
+class MujucoHalfCheetah(ContinuousActionEnv):
     def __init__(self, discretization_factor: int = 4, action_range_min: float = -1.0, action_range_max: float = 1.0):
         super().__init__("HalfCheetah-v5", [17], 6, action_range_min, action_range_max, discretization_factor)
     
@@ -293,7 +293,7 @@ class MujucoHalfCheetah(MujocoEnv):
                 "actions_amount": self.actions_amount
                 }
 
-class MujucoHopper(MujocoEnv):
+class MujucoHopper(ContinuousActionEnv):
     def __init__(self, discretization_factor: int = 17, ctrl_cost_weight: float = 1e-3, healthy_reward: float = 1e-3, terminate_when_unhealthy: bool = True,
                  action_range_min: float = -1.0, action_range_max: float = 1.0):
         self.ctrl_cost_weight: float = ctrl_cost_weight
@@ -301,7 +301,7 @@ class MujucoHopper(MujocoEnv):
         self.terminate_when_unhealthy: bool = terminate_when_unhealthy
         super().__init__("Hopper-v5", [11], 3, action_range_min, action_range_max, discretization_factor)
 
-    def create_mujoco_env(self) -> gym.Env:
+    def create_continuous_env(self) -> gym.Env:
         env = gym.make(self.gym_name, render_mode=None, ctrl_cost_weight=self.ctrl_cost_weight, healthy_reward=self.healthy_reward,
                        terminate_when_unhealthy=self.terminate_when_unhealthy)
         return env
@@ -319,12 +319,12 @@ class MujucoHopper(MujocoEnv):
                 "terminate_when_unhealthy": self.terminate_when_unhealthy
                 }
 
-class MujucoSwimmer(MujocoEnv):
+class MujucoSwimmer(ContinuousActionEnv):
     def __init__(self, discretization_factor: int = 63, ctrl_cost_weight: float = 1e-4, action_range_min: float = -1.0, action_range_max: float = 1.0):
         self.ctrl_cost_weight: float = ctrl_cost_weight
         super().__init__("Swimmer-v5", [8], 2, action_range_min, action_range_max, discretization_factor)
     
-    def create_mujoco_env(self) -> gym.Env:
+    def create_continuous_env(self) -> gym.Env:
         env = gym.make(self.gym_name, render_mode=None, ctrl_cost_weight=self.ctrl_cost_weight)
         return env
 
@@ -339,7 +339,7 @@ class MujucoSwimmer(MujocoEnv):
                 "ctrl_cost_weight": self.ctrl_cost_weight
                 }
 
-class MujucoWalker2D(MujocoEnv):
+class MujucoWalker2D(ContinuousActionEnv):
     def __init__(self, discretization_factor: int = 4, ctrl_cost_weight: float = 1e-3, healthy_reward: float = 0.0, terminate_when_unhealthy: bool = False,
                  action_range_min: float = -1.0, action_range_max: float = 1.0):
         self.ctrl_cost_weight: float = ctrl_cost_weight
@@ -347,7 +347,7 @@ class MujucoWalker2D(MujocoEnv):
         self.terminate_when_unhealthy: bool = terminate_when_unhealthy
         super().__init__("Walker2d-v5", [17], 6, action_range_min, action_range_max, discretization_factor)
 
-    def create_mujoco_env(self) -> gym.Env:
+    def create_continuous_env(self) -> gym.Env:
         env = gym.make(self.gym_name, render_mode=None, ctrl_cost_weight=self.ctrl_cost_weight, healthy_reward=self.healthy_reward,
                        terminate_when_unhealthy=self.terminate_when_unhealthy)
         return env
@@ -365,7 +365,7 @@ class MujucoWalker2D(MujocoEnv):
                 "terminate_when_unhealthy": self.terminate_when_unhealthy
                 }
 
-class MujucoHumanoid(MujocoEnv):
+class MujucoHumanoid(ContinuousActionEnv):
     def __init__(self, discretization_factor: int = None, ctrl_cost_weight: float = 0.1, healthy_reward: float = 5.0, contact_cost_weight: float = 5e-7,
                  forward_reward_weight: float = 1.25, terminate_when_unhealthy: bool = True, action_range_min: float = -0.4, action_range_max: float = 0.4):
         self.ctrl_cost_weight: float = ctrl_cost_weight
@@ -380,7 +380,7 @@ class MujucoHumanoid(MujocoEnv):
         state_tensor[-78:] /= 1000.0
         return state_tensor
 
-    def create_mujoco_env(self) -> gym.Env:
+    def create_continuous_env(self) -> gym.Env:
         env = gym.make(self.gym_name, render_mode=None, ctrl_cost_weight=self.ctrl_cost_weight, healthy_reward=self.healthy_reward,
                        contact_cost_weight=self.contact_cost_weight, forward_reward_weight=self.forward_reward_weight, 
                        terminate_when_unhealthy=self.terminate_when_unhealthy)
@@ -400,3 +400,7 @@ class MujucoHumanoid(MujocoEnv):
                 "forward_reward_weight": self.forward_reward_weight,
                 "terminate_when_unhealthy": self.terminate_when_unhealthy
                 }
+
+class ContinuousBandit(ContinuousActionEnv):
+    def __init__(self):
+        super().__init__("custom_envs/ContinuousBandit-v0", [1], 1, 0.0, 1.0, None)

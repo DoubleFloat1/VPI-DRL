@@ -192,8 +192,10 @@ class SACParams:
 class VPISACParams:
     def __init__(self, gamma: float = 0.99, q_value_lr: float = 1e-4, policy_lr: float = 1e-4, vpi_lr: float = 1e-4, batch_size: int = 100,
                  experience_replay_max_size: int = 1000000, polyak: float = 0.995, steps_per_update: int = 50, repeats_per_update: int = 50,
-                 experience_replay_state_to_uint8: bool = False, vpi_output_norms_amount: int = 1, initial_vpi_const: float = 0.2, min_vpi_const: float = 0.05,
-                 total_steps_of_vpi_const_decay: int = 3000000, uniform_start_steps: int = 10000, weighted_normals: bool = True):
+                 experience_replay_state_to_uint8: bool = False, vpi_output_norms_amount: int = 1, policy_output_norms_amount: int = 1,
+                 ensemble_size: int = 8,
+                 initial_vpi_const: float = 0.2, min_vpi_const: float = 0.05, total_steps_of_vpi_const_decay: int = 3000000, uniform_start_steps: int = 10000,
+                 weighted_normals: bool = True):
         self.gamma: float = gamma
         self.q_value_lr: float = q_value_lr
         self.policy_lr: float = policy_lr
@@ -205,6 +207,8 @@ class VPISACParams:
         self.repeats_per_update: int = repeats_per_update
         self.experience_replay_state_to_uint8: bool = experience_replay_state_to_uint8
         self.vpi_output_norms_amount: int = vpi_output_norms_amount
+        self.policy_output_norms_amount: int = policy_output_norms_amount
+        self.ensemble_size: int = ensemble_size
         self.initial_vpi_const: float = initial_vpi_const
         self.min_vpi_const: float = min_vpi_const
         self.total_steps_of_vpi_const_decay: int = total_steps_of_vpi_const_decay
@@ -226,10 +230,63 @@ class VPISACParams:
             "repeats_per_update": self.repeats_per_update,
             "experience_replay_state_to_uint8": self.experience_replay_state_to_uint8,
             "vpi_output_norms_amount": self.vpi_output_norms_amount,
+            "policy_output_norms_amount": self.policy_output_norms_amount,
+            "ensemble_size": self.ensemble_size,
             "initial_vpi_const": self.initial_vpi_const,
             "min_vpi_const": self.min_vpi_const,
             "total_steps_of_vpi_const_decay": self.total_steps_of_vpi_const_decay,
             "uniform_start_steps": self.uniform_start_steps,
             "weighted_normals": self.weighted_normals
+        }
+        return params_dict
+
+class VPITD3Params:
+    def __init__(self, gamma: float = 0.99, q_value_lr: float = 1e-4, policy_lr: float = 1e-4, vpi_lr: float = 1e-4, batch_size: int = 64, 
+                 experience_replay_max_size: int = 500000, polyak: float = 0.995, steps_per_update: int = 32, repeats_per_update: int = 8, 
+                 experience_replay_state_to_uint8: bool = False, initial_eps: float = 0.5, min_eps: float = 0.1, vpi_explore_eps: float = 0.05,
+                 total_steps_of_eps_decay: int = 1000000, target_noise_std: float = 0.2, noise_clip: float = 0.5, 
+                 policy_delay: int = 2, uniform_start_steps: int = 10000):
+        self.gamma: float = gamma
+        self.q_value_lr: float = q_value_lr
+        self.policy_lr: float = policy_lr
+        self.vpi_lr: float = vpi_lr
+        self.batch_size: int = batch_size
+        self.experience_replay_max_size: int = experience_replay_max_size
+        self.polyak: float = polyak
+        self.steps_per_update: int = steps_per_update
+        self.repeats_per_update: int = repeats_per_update
+        self.vpi_output_norms_amount: int = 1
+        self.experience_replay_state_to_uint8: bool = experience_replay_state_to_uint8
+        self.initial_eps: float = initial_eps
+        self.min_eps: float = min_eps
+        self.vpi_explore_eps: float = vpi_explore_eps
+        self.total_steps_of_eps_decay: int = total_steps_of_eps_decay
+        self.target_noise_std: float = target_noise_std
+        self.noise_clip: float = noise_clip
+        self.policy_delay: int = policy_delay
+        self.uniform_start_steps: int = uniform_start_steps
+    
+    def to_dict(self) -> Dict[str, Any]:
+        params_dict: Dict = {
+            "name": "TD3",
+            "gamma": self.gamma,
+            "q_value_lr": self.q_value_lr,
+            "policy_lr": self.policy_lr,
+            "vpi_lr": self.vpi_lr,
+            "batch_size": self.batch_size,
+            "experience_replay_max_size": self.experience_replay_max_size,
+            "polyak": self.polyak,
+            "steps_per_update": self.steps_per_update,
+            "repeats_per_update": self.repeats_per_update,
+            "vpi_output_norms_amount": self.vpi_output_norms_amount,
+            "experience_replay_state_to_uint8": self.experience_replay_state_to_uint8,
+            "initial_eps": self.initial_eps,
+            "min_eps": self.min_eps,
+            "vpi_explore_eps": self.vpi_explore_eps,
+            "total_steps_of_eps_decay": self.total_steps_of_eps_decay,
+            "target_noise_std": self.target_noise_std,
+            "noise_clip": self.noise_clip,
+            "policy_delay": self.policy_delay,
+            "uniform_start_steps": self.uniform_start_steps
         }
         return params_dict
